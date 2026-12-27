@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Undercover Agent — Accessibility Demo</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; }
+    body { max-width: 720px; margin: 0 auto; padding: 24px; color: #172033; background: #f3f6fb; }
+    main { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 8px 30px #15233a18; }
+    h1 { font-size: 1.5rem; } .notice { padding: 12px; background: #e8f3ff; border-radius: 10px; }
+    fieldset { margin: 22px 0; border: 1px solid #d5deeb; border-radius: 12px; padding: 16px; }
+    legend { font-weight: 700; padding: 0 6px; }
+    label { display: block; margin: 12px 0; }
+    input[type=text] { display: block; width: 100%; max-width: 420px; padding: 12px; margin-top: 6px; }
+    button { padding: 10px 16px; border: 0; border-radius: 9px; background: #254f9b; color: white; }
+    small { color: #5d6b80; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Undercover Agent — test strony i Accessibility</h1>
+  <p class="notice"><strong>DEMO ONLY.</strong> To lokalna strona testowa. Nie zbiera danych, nie łączy się z serwerem i niczego nie wysyła.</p>
+
+  <fieldset>
+    <legend>Jaka pora roku jest Twoją ulubioną?</legend>
+    <label><input type="radio" name="season" value="spring"> Wiosna</label>
+    <label><input type="radio" name="season" value="summer"> Lato</label>
+    <label><input type="radio" name="season" value="autumn"> Jesień</label>
+    <label><input type="radio" name="season" value="winter"> Zima</label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Jakie aktywności lubisz? Zaznacz dowolną liczbę odpowiedzi.</legend>
+    <label><input type="checkbox" name="activity" value="reading"> Czytanie</label>
+    <label><input type="checkbox" name="activity" value="music"> Muzyka</label>
+    <label><input type="checkbox" name="activity" value="travel"> Podróże</label>
+    <label><input type="checkbox" name="activity" value="sport"> Sport</label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Krótka odpowiedź testowa</legend>
+    <label for="demo-text">Wpisz dowolny tekst testowy:
+      <input id="demo-text" name="demo-text" type="text" autocomplete="off" placeholder="To pole służy wyłącznie do testu">
+    </label>
+  </fieldset>
+
+  <button type="button" id="local-test">Przycisk testowy (bez wysyłania)</button>
+  <p id="result" aria-live="polite"><small>Wynik testu pozostaje lokalnie na tej stronie.</small></p>
+  <script>
+    document.getElementById('local-test').addEventListener('click', () => {
+      document.getElementById('result').textContent = 'OK — lokalny przycisk działa. Żadne dane nie zostały wysłane.';
+    });
+  </script>
+</main>
+</body>
+</html>

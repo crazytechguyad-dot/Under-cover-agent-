@@ -1,0 +1,37 @@
+SURVEY AGENT — BROWSER BRIDGE 0.2.1
+
+CO JEST GOTOWE
+- Osobna aplikacja Android (projekt Kotlin/Gradle).
+- Odczyt dostępnych elementów stron przez Android Accessibility Service.
+- Lista obsługiwanych przeglądarek: Chrome, Firefox, Edge, Opera, Brave, Samsung Internet, Vivaldi, DuckDuckGo i Kiwi.
+- Sterowanie START / PAUZA / STOP.
+- Lokalny WebSocket z tokenem parowania.
+- Workflow GitHub Actions do zbudowania testowego APK w chmurze.
+
+JAK ZBUDOWAĆ APK Z TELEFONU
+1. Rozpakuj archiwum źródłowe w telefonie.
+2. Utwórz repozytorium na GitHub.
+3. Prześlij zawartość folderu browser_bridge do głównego katalogu repozytorium (razem z ukrytym folderem .github).
+4. Otwórz zakładkę Actions i uruchom workflow „Build Browser Bridge APK”.
+5. Po zakończeniu pobierz artifact „undercover-agent-browser-bridge-debug”.
+6. Rozpakuj artifact i zainstaluj APK na Androidzie.
+
+PIERWSZE POŁĄCZENIE
+1. Otwórz Browser Bridge i włącz usługę dostępności.
+2. Skopiuj token pokazany na ekranie aplikacji.
+3. W Undercover Agent V5.3 otwórz Panel agenta, wklej token i wybierz POŁĄCZ.
+4. Włącz START. Połączenie lokalne działa na tym samym telefonie.
+5. PAUZA i STOP są dostępne w obu aplikacjach.
+
+OGRANICZENIA
+- To projekt źródłowy, nie skompilowany APK.
+- Nie wykonano jeszcze testu na fizycznym telefonie.
+- Nie każda przeglądarka i strona udostępnia pełne drzewo dostępności.
+- V5.3 odbiera i pokazuje widoczne elementy strony. Automatyczne rozpoznawanie semantyczne pytań i dobieranie prawdziwych odpowiedzi to kolejny etap.
+- Wysyłanie ankiety pozostaje ręczne.
+
+NOWE ZABEZPIECZENIA 0.2.1
+- Każdy odczyt otrzymuje snapshotId.
+- CLICK/SET_TEXT wymagają approved=true i aktualnego snapshotId.
+- Akcje są wykonywane na głównym wątku usługi i zwracają ACTION_RESULT.
+- W razie zmiany strony/starego odczytu akcja jest odrzucana.

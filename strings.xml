@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Undercover Agent</string>
+    <string name="accessibility_service_description">Reads visible form controls in supported browsers only while Undercover Agent is running. It never submits surveys.</string>
+</resources>

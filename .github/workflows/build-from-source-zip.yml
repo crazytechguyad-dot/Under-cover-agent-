@@ -1,0 +1,61 @@
+name: Build Undercover Agent from uploaded source ZIP
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and extract canonical source archive
+        run: |
+          set -euo pipefail
+          test -s Undercover-Agent-Unified-Android-V1.3.4-ci1.zip
+          unzip -t Undercover-Agent-Unified-Android-V1.3.4-ci1.zip
+          mkdir -p source
+          unzip -q Undercover-Agent-Unified-Android-V1.3.4-ci1.zip -d source
+          test -f source/Survey-Agent-Unified-Android-V1/settings.gradle.kts
+          test -f source/Survey-Agent-Unified-Android-V1/app/src/main/AndroidManifest.xml
+          test -f source/Survey-Agent-Unified-Android-V1/app/src/main/java/com/surveyagent/bridge/MainActivity.kt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Configure Android SDK
+        run: |
+          echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+          echo "/usr/local/lib/android/sdk/platform-tools" >> "$GITHUB_PATH"
+          yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null
+          /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Validate WebView JavaScript and safety defaults
+        working-directory: source/Survey-Agent-Unified-Android-V1
+        run: python scripts/validate_web.py app/src/main/assets/survey_agent.html
+      - name: Validate Android manifest and bridge safety invariants
+        working-directory: source/Survey-Agent-Unified-Android-V1
+        run: python scripts/validate_android.py
+      - name: Test conservative answer matching
+        working-directory: source/Survey-Agent-Unified-Android-V1
+        run: node tests/matcher.test.cjs
+      - name: Build unified Undercover Agent APK
+        working-directory: source/Survey-Agent-Unified-Android-V1
+        run: gradle --no-daemon :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: undercover-agent-unified-debug-apk
+          path: source/Survey-Agent-Unified-Android-V1/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

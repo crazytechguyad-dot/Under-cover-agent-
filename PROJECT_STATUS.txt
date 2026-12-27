@@ -1,0 +1,50 @@
+Undercover Agent — project status
+Date: 2026-12-27
+Repository: crazytechguyad-dot/Undercover-Agent
+Active branch: ui/profile-dropdowns-v1
+App version in current Android source archive: 1.0.6 (versionCode 7)
+Bridge protocol patch: 0.2.3
+
+CURRENTLY IMPLEMENTED
+- Unified Android APK: WebView UI and native Accessibility Service + loopback WebSocket in one app.
+- Four main UI tabs: Start, Profile, AI Agent, Settings.
+- Profile fields, categorical selectors, interest multi-select, approved answer bank, manual review queue, partner catalog, statistics and session history.
+- Native Android Keystore AES-GCM storage for profile, answer bank, review queue, settings and runtime state.
+- Explicit user consent for each new session; auto-fill defaults OFF; no survey submission or anti-fraud bypass.
+- Browser allowlist in Accessibility Service; password values and editable field contents excluded from snapshots.
+- CLICK/SET_TEXT require approved=true and the latest snapshot ID; native service rechecks the target node signature before action.
+- WebSocket disconnect triggers native STOP.
+
+LATEST QUALITY WORK
+- Added the missing recordSessionEvent() implementation. It records only event type and timestamp, not question text, answers, tokens or page contents.
+- Capped each session timeline at 200 events.
+- Added event labels and session-duration formatting used by statistics/history rendering.
+- START now checks encrypted storage health, Android Accessibility state, confirmed Bridge connection, successful runtime persistence and successful command send.
+- AI Agent screen disables START when required prerequisites are unavailable and explains the blocking reason.
+- WebView now handles native CONTROL_STATE acknowledgements, so START/PAUSE/STOP state is reflected from the service rather than inferred only from button clicks.
+- Hardened BridgeSocketServer: only one authenticated UI socket is active; a replaced socket is closed and cannot issue commands; loss of the active socket forces STOP.
+- Updated BRIDGE_PROTOCOL.md to protocol 0.2.3.
+- CI now installs current repository validators, runtime regression tests and the hardened native Bridge server into the extracted Android source before building.
+
+TEST STATUS
+- GitHub Actions run 113 (push) and run 114 (PR) completed successfully for source commit 46623cfa443db6d689588e7cea8c48a159f1ae1f.
+- All CI steps passed: source archive integrity, repository UI/diagnostic checks, offline demo fixture safety test, JavaScript/DOM and inline handler validation, session privacy/START/Bridge acknowledgement tests, Android manifest/Keystore/Bridge checks, answer matcher tests, unified APK build and artifact upload.
+- Runtime tests now explicitly cover BRIDGE_LOST forcing pause and START being blocked until a confirmed Bridge handshake. Offline demo fixture tests confirm accessible controls and no network or submission path.
+- Latest artifact: ID 17977714430; ZIP 942,467 bytes, SHA-256 0a75fe76fd0add6653d2b7752f90232928813c037a9592130daa679d9ea7ec5a.
+- Extracted APK: 950,589 bytes; SHA-256 ddff5c60e425450c4b8bb39b456114b48482fa5086178eb998a4d1da01847b3e.
+- Downloaded APK integrity, required package entries, packaged HTML safety markers, JavaScript syntax and runtime harness against the exact APK all passed.
+- Added test-fixtures/accessibility-demo.html (offline synthetic page), tests/demo_fixture.test.py, ANDROID_DEVICE_TEST_PLAN.md and APK_ARTIFACT_QA_REPORT.md.
+- Interim runs 105 and 109–112 failed due to test-harness state not being reset after simulating BRIDGE_LOST. Corrected the test setup; runs 113/114 passed. This was not an observed app failure.
+- All physical-device tests remain NOT RUN.
+NOT YET VERIFIED
+- Physical-device installation and end-to-end testing.
+- Actual accessibility tree behavior across supported browser versions and survey sites.
+- Android lifecycle behavior under process death, battery optimization and device restart.
+- Google Play policy readiness for AccessibilityService disclosure and distribution.
+- Production signing, release APK/AAB, privacy policy and store listing.
+
+KNOWN LIMITATIONS / PRODUCT RULES
+- Accessibility trees vary by browser, page and Android version; the browser allowlist is not a compatibility guarantee.
+- Some questions are intentionally not auto-recognized and go to manual review.
+- No automatic survey submission, CAPTCHA solving, geolocation spoofing, VPN-based country changes, anti-fraud bypass, automatic navigation, cloud sync or multi-device sync.
+- Do not describe a successful CI build as a physical-device test or Play Store approval.
